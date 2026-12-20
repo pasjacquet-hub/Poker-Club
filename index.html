@@ -122,9 +122,9 @@
     }
 
     .poker-table {
-      width: 100%; max-width: 820px; height: 420px;
-      border-radius: 210px;
-      background: radial-gradient(ellipse at center, #6e152a 0%, #440b18 70%, #24050c 100%);
+      width: 100%; max-width: 697px; height: 357px;
+      border-radius: 179px;
+      background: radial-gradient(ellipse at center, #1a56db 0%, #1e3a8a 70%, #0f1f4b 100%);
       border: 14px solid #3a2013;
       box-shadow: inset 0 0 45px rgba(0,0,0,0.65), 0 0 0 3px var(--gold), 0 22px 50px rgba(0,0,0,0.7);
       position: relative;
@@ -160,7 +160,7 @@
 
     /* SEATS */
     .seat {
-      position: absolute; width: 180px;
+      position: absolute; width: 146px;
       background: rgba(16, 8, 10, 0.9);
       border: 1px solid var(--border);
       border-radius: 12px; padding: 8px 10px;
@@ -177,16 +177,16 @@
     .seat-cards .card .suit-center { font-size: 0.85rem; }
     .seat-header { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
     .seat-cam {
-      width: 4cm; height: 4cm; min-width: 150px; min-height: 150px; border-radius: 50%;
+      width: 2.5cm; height: 2.5cm; min-width: 2.5cm; min-height: 2.5cm; border-radius: 50%;
       object-fit: cover; border: 2px solid var(--gold);
       background: #1a0d10; flex-shrink: 0;
       box-shadow: 0 4px 14px rgba(0,0,0,0.55);
     }
     .seat-cam-placeholder {
-      width: 4cm; height: 4cm; min-width: 150px; min-height: 150px; border-radius: 50%;
+      width: 2.5cm; height: 2.5cm; min-width: 2.5cm; min-height: 2.5cm; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
       background: rgba(212,175,55,0.14); border: 2px dashed var(--border);
-      font-size: 2.5rem; flex-shrink: 0;
+      font-size: 1.45rem; flex-shrink: 0;
     }
     .seat-cam-actions { display: flex; justify-content: center; gap: 4px; margin-top: 5px; }
     .cam-btn {
@@ -443,7 +443,7 @@
       state.buyIn = parseInt(document.getElementById('buyIn').value, 10);
       const [sb, bb] = document.getElementById('blinds').value.split('/').map(Number);
       state.sb = sb; state.bb = bb;
-      state.roomCode = 'POKER-' + Math.floor(1000 + Math.random() * 9000);
+      state.roomCode = name;
       state.players = [{ id: 0, name, chips: state.buyIn, hand: [], bet: 0, folded: false, isBot: false, action: '' }];
       enterTable();
       addBot();
@@ -452,7 +452,7 @@
     }
 
     function joinRoom() {
-      const code = document.getElementById('joinCode').value.trim().toUpperCase();
+      const code = document.getElementById('joinCode').value.trim();
       if (!code) return alert('Entrez un code de salle (ex: POKER-4821).');
       const name = (document.getElementById('playerName').value || 'Joueur').trim();
       state.roomCode = code;
@@ -523,7 +523,7 @@
     }
 
     function copyInvite() {
-      const url = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
+      const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(state.roomCode)}`;
       navigator.clipboard?.writeText(url);
       log(`Lien copié : <strong>${state.roomCode}</strong>`);
     }
