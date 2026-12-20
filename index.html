@@ -160,7 +160,7 @@
 
     /* SEATS */
     .seat {
-      position: absolute; width: 148px;
+      position: absolute; width: 180px;
       background: rgba(16, 8, 10, 0.9);
       border: 1px solid var(--border);
       border-radius: 12px; padding: 8px 10px;
@@ -175,17 +175,18 @@
     .seat-cards { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
     .seat-cards .card { width: 34px; height: 48px; font-size: 0.72rem; padding: 3px; }
     .seat-cards .card .suit-center { font-size: 0.85rem; }
-    .seat-header { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .seat-header { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
     .seat-cam {
-      width: 34px; height: 34px; border-radius: 50%;
-      object-fit: cover; border: 1.5px solid var(--gold);
+      width: 4cm; height: 4cm; min-width: 150px; min-height: 150px; border-radius: 50%;
+      object-fit: cover; border: 2px solid var(--gold);
       background: #1a0d10; flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.55);
     }
     .seat-cam-placeholder {
-      width: 34px; height: 34px; border-radius: 50%;
+      width: 4cm; height: 4cm; min-width: 150px; min-height: 150px; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
-      background: rgba(212,175,55,0.14); border: 1px dashed var(--border);
-      font-size: 0.85rem; flex-shrink: 0;
+      background: rgba(212,175,55,0.14); border: 2px dashed var(--border);
+      font-size: 2.5rem; flex-shrink: 0;
     }
     .seat-cam-actions { display: flex; justify-content: center; gap: 4px; margin-top: 5px; }
     .cam-btn {
@@ -314,7 +315,6 @@
     <div class="topbar">
       <div class="room-badge">Salle : <span id="roomCodeLabel">POKER-0000</span></div>
       <div class="topbar-actions">
-        <button class="btn btn-secondary btn-sm" id="visioToggleBtn" type="button" onclick="toggleVisioEmbed()">Visio salle</button>
         <button class="btn btn-secondary btn-sm" onclick="copyInvite()">Copier le lien</button>
         <button class="btn btn-secondary btn-sm" onclick="addBot()">+ Bot</button>
         <button class="btn btn-primary btn-sm" onclick="startHand()">Nouvelle main</button>
@@ -361,22 +361,6 @@
       </aside>
     </div>
 
-    <section id="visioPanel" style="display:none; background:var(--glass); backdrop-filter:blur(12px); border:1px solid var(--border); border-radius:18px; padding:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-        <strong style="color:var(--gold-light);">Visio de la salle</strong>
-        <div style="display:flex; gap:8px;">
-          <a id="visioFallbackLink" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener noreferrer">Nouvel onglet</a>
-          <button class="btn btn-fold btn-sm" type="button" onclick="toggleVisioEmbed(false)">Fermer</button>
-        </div>
-      </div>
-      <iframe
-        id="visioFrame"
-        src=""
-        style="width:100%; height:380px; border:0; border-radius:12px; background:#0b0507;"
-        allow="camera; microphone; fullscreen; display-capture"
-        allowfullscreen
-      ></iframe>
-    </section>
   </section>
 
   <script>
@@ -484,20 +468,12 @@
       document.getElementById('game').classList.add('active');
       document.getElementById('roomCodeLabel').textContent = state.roomCode;
       document.getElementById('raiseInput').value = state.bb * 2;
-      const visioUrl = getVisioUrl(state.roomCode);
-      const fallback = document.getElementById('visioFallbackLink');
-      if (fallback) fallback.href = visioUrl;
       render();
     }
 
-    // --- Caméra locale & lien visio par joueur ---
+    // --- Caméra locale ---
     let localCamStream = null;
     let localCamEnabled = false;
-
-    function getVisioUrl(roomCode) {
-      const clean = (roomCode || 'POKER-CLUB').replace(/[^a-zA-Z0-9_-]/g, '');
-      return `https://meet.jit.si/PokerClub-${clean}`;
-    }
 
     async function toggleMyCamera() {
       const me = state.players[0];
@@ -539,35 +515,8 @@
       }
     }
 
-    function toggleVisioEmbed(forceState) {
-      const panel = document.getElementById('visioPanel');
-      const frame = document.getElementById('visioFrame');
-      const fallback = document.getElementById('visioFallbackLink');
-      const btn = document.getElementById('visioToggleBtn');
-      if (!panel || !frame) return;
-
-      const shouldOpen = typeof forceState === 'boolean'
-        ? forceState
-        : panel.style.display === 'none';
-
-      const url = getVisioUrl(state.roomCode);
-      if (fallback) fallback.href = url;
-
-      if (shouldOpen) {
-        panel.style.display = 'block';
-        if (frame.src !== url) frame.src = url;
-        if (btn) btn.textContent = 'Masquer visio';
-        log('🎥 Visio intégrée ouverte pour la salle <strong>' + state.roomCode + '</strong>.');
-      } else {
-        panel.style.display = 'none';
-        frame.src = '';
-        if (btn) btn.textContent = 'Visio salle';
-      }
-    }
-
     function leaveRoom() {
       stopLocalCamera();
-      toggleVisioEmbed(false);
       document.getElementById('game').classList.remove('active');
       document.getElementById('lobby').classList.add('active');
       document.getElementById('logBox').innerHTML = '';
@@ -738,7 +687,6 @@
       document.getElementById('communityCards').innerHTML = state.community.map(c => cardHtml(c)).join('');
 
       const seats = document.getElementById('seatsLayer');
-      const visioUrl = getVisioUrl(state.roomCode);
       seats.innerHTML = state.players.map((p, i) => {
         const isTurn = state.phase !== 'waiting' && state.phase !== 'showdown' && i === state.turnIndex;
         const hideCards = p.isBot && state.phase !== 'showdown';
@@ -747,9 +695,8 @@
           ? `<video id="cam-video-0" class="seat-cam" autoplay playsinline muted></video>`
           : `<div class="seat-cam-placeholder">${p.isBot ? '🤖' : '🎥'}</div>`;
         const camControls = isMe
-          ? `<button class="cam-btn ${localCamEnabled ? 'active' : ''}" onclick="toggleMyCamera()">${localCamEnabled ? 'Stop cam' : 'Caméra'}</button>
-             <button type="button" class="cam-btn" onclick="toggleVisioEmbed(true)">Visio</button>`
-          : `<button type="button" class="cam-btn" onclick="toggleVisioEmbed(true)">Visio</button>`;
+          ? `<button class="cam-btn ${localCamEnabled ? 'active' : ''}" onclick="toggleMyCamera()">${localCamEnabled ? 'Stop cam' : 'Caméra'}</button>`
+          : '';
         return `
           <div class="seat pos-${i} ${isTurn ? 'active-turn' : ''} ${p.folded ? 'folded' : ''}">
             <div class="seat-header">
