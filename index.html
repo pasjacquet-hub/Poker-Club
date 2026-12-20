@@ -95,7 +95,7 @@
     }
 
     /* TABLE SCREEN */
-    #game { padding: 14px; gap: 12px; }
+    #game { padding: 10px 14px; gap: 8px; height: 100vh; min-height: 100vh; max-height: 100vh; overflow: hidden; }
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 10px; padding: 10px 16px;
@@ -108,7 +108,7 @@
     .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .main-grid {
-      display: grid; grid-template-columns: 1fr 300px; gap: 12px; flex: 1;
+      display: grid; grid-template-columns: 1fr 270px; gap: 10px; flex: 1; min-height: 0;
     }
     @media (max-width: 960px) {
       .main-grid { grid-template-columns: 1fr; }
@@ -118,15 +118,15 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       background: rgba(15, 7, 9, 0.55);
       border: 1px solid var(--border); border-radius: 18px;
-      padding: 162px 186px 154px; position: relative; min-height: 670px;
+      padding: 96px 136px 92px; position: relative; flex: 1; min-height: 0;
       overflow: hidden;
     }
 
     .poker-table {
-      width: 100%; max-width: 697px; height: 357px;
-      border-radius: 179px;
+      width: 100%; max-width: 520px; height: 245px;
+      border-radius: 125px;
       background: radial-gradient(ellipse at center, #1a56db 0%, #1e3a8a 70%, #0f1f4b 100%);
-      border: 14px solid #3a2013;
+      border: 10px solid #3a2013;
       box-shadow: inset 0 0 45px rgba(0,0,0,0.65), 0 0 0 3px var(--gold), 0 22px 50px rgba(0,0,0,0.7);
       position: relative;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -161,10 +161,10 @@
 
     /* SEATS */
     .seat {
-      position: absolute; width: 146px;
+      position: absolute; width: 124px;
       background: transparent;
       border: none;
-      border-radius: 12px; padding: 4px 6px;
+      border-radius: 10px; padding: 2px 4px;
       text-align: center; box-shadow: none;
       text-shadow: 0 2px 6px rgba(0,0,0,0.95);
       transition: transform 0.2s;
@@ -180,7 +180,8 @@
     .seat-chips { font-size: 0.78rem; color: var(--gold-light); margin-top: 2px; }
     .seat-action { font-size: 0.72rem; color: #9be4be; min-height: 15px; margin-top: 2px; }
     .seat-cards { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
-    .seat-cards .card { width: 34px; height: 48px; font-size: 0.72rem; padding: 3px; }
+    .seat-cards { margin-top: 3px; }
+    .seat-cards .card { width: 26px; height: 36px; font-size: 0.62rem; padding: 2px; }
     .seat-cards .card .suit-center { font-size: 0.85rem; }
     .seat-header { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
     .seat-cam {
@@ -203,13 +204,16 @@
     }
     .cam-btn.active { background: rgba(63,185,122,0.28); border-color: var(--success); color: #d8ffe9; }
 
-    .pos-0 { bottom: -148px; left: 50%; transform: translateX(-50%); }
-    .pos-1 { bottom: 8px; left: -162px; }
-    .pos-2 { top: 8px; left: -162px; }
-    .pos-3 { top: -148px; left: 50%; transform: translateX(-50%); }
-    .pos-4 { top: 8px; right: -162px; }
-    .pos-5 { bottom: 8px; right: -162px; }
-    .pos-0.active-turn, .pos-3.active-turn { transform: translateX(-50%) scale(1.06); }
+    .pos-0 { bottom: -112px; left: 50%; transform: translateX(-50%); }
+    .pos-1 { bottom: 12px; left: -132px; }
+    .pos-2 { top: 50%; left: -136px; transform: translateY(-50%); }
+    .pos-3 { top: 12px; left: -132px; }
+    .pos-4 { top: -112px; left: 50%; transform: translateX(-50%); }
+    .pos-5 { top: 12px; right: -132px; }
+    .pos-6 { top: 50%; right: -136px; transform: translateY(-50%); }
+    .pos-7 { bottom: 12px; right: -132px; }
+    .pos-0.active-turn, .pos-4.active-turn { transform: translateX(-50%) scale(1.05); }
+    .pos-2.active-turn, .pos-6.active-turn { transform: translateY(-50%) scale(1.05); }
 
     .bet-on-felt {
       position: absolute;
@@ -225,17 +229,19 @@
       pointer-events: none;
       z-index: 2;
     }
-    .bet-pos-0 { bottom: 64px; left: 50%; transform: translateX(-50%); }
-    .bet-pos-1 { bottom: 92px; left: 120px; }
-    .bet-pos-2 { top: 92px; left: 120px; }
-    .bet-pos-3 { top: 64px; left: 50%; transform: translateX(-50%); }
-    .bet-pos-4 { top: 92px; right: 120px; }
-    .bet-pos-5 { bottom: 92px; right: 120px; }
+    .bet-pos-0 { bottom: 26px; left: 50%; transform: translateX(-50%); }
+    .bet-pos-1 { bottom: 48px; left: 74px; }
+    .bet-pos-2 { top: 50%; left: 36px; transform: translateY(-50%); }
+    .bet-pos-3 { top: 48px; left: 74px; }
+    .bet-pos-4 { top: 26px; left: 50%; transform: translateX(-50%); }
+    .bet-pos-5 { top: 48px; right: 74px; }
+    .bet-pos-6 { top: 50%; right: 36px; transform: translateY(-50%); }
+    .bet-pos-7 { bottom: 48px; right: 74px; }
 
     /* CONTROLS */
     .controls {
-      margin-top: 166px; display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: center; gap: 10px; width: 100%;
+      margin-top: 106px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: center; gap: 8px; width: 100%;
     }
     .btn-fold { background: #6b1d28; color: #fff; border: 1px solid #992a39; }
     .btn-check { background: #2c4c3b; color: #fff; border: 1px solid #43755a; }
@@ -264,10 +270,10 @@
 
     /* SIDEBAR */
     .sidebar {
-      display: flex; flex-direction: column; gap: 10px;
+      display: flex; flex-direction: column; gap: 8px;
       background: var(--glass); backdrop-filter: blur(12px);
       border: 1px solid var(--border); border-radius: 18px;
-      padding: 14px; max-height: 620px;
+      padding: 12px; height: 100%; min-height: 0;
     }
     .sidebar h3 { font-size: 0.9rem; color: var(--gold-light); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
     .log-box {
@@ -479,9 +485,7 @@
       state.roomCode = name;
       state.players = [{ id: 0, name, chips: state.buyIn, hand: [], bet: 0, folded: false, isBot: false, action: '' }];
       enterTable();
-      addBot();
-      addBot();
-      log(`Salle <strong>${state.roomCode}</strong> créée. Cliquez sur « Nouvelle main » pour jouer !`);
+      log(`Salle <strong>${state.roomCode}</strong> créée (sans bot). Ajoutez des joueurs ou des bots (8 max) puis cliquez sur « Nouvelle main ».`);
     }
 
     function joinRoom() {
@@ -492,7 +496,6 @@
       state.buyIn = parseInt(document.getElementById('buyIn').value, 10);
       state.players = [{ id: 0, name, chips: state.buyIn, hand: [], bet: 0, folded: false, isBot: false, action: '' }];
       enterTable();
-      addBot();
       log(`Vous avez rejoint la salle <strong>${state.roomCode}</strong>.`);
     }
 
@@ -562,7 +565,7 @@
     }
 
     function addBot() {
-      if (state.players.length >= 6) return log('Table complète (6 joueurs max).');
+      if (state.players.length >= 8) return log('Table complète (8 joueurs max).');
       const botName = BOT_NAMES[(state.players.length - 1) % BOT_NAMES.length];
       state.players.push({
         id: state.players.length,
