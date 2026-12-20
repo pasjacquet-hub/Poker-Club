@@ -161,13 +161,19 @@
     /* SEATS */
     .seat {
       position: absolute; width: 146px;
-      background: rgba(16, 8, 10, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 10px;
-      text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-      transition: border-color 0.2s, transform 0.2s;
+      background: transparent;
+      border: none;
+      border-radius: 12px; padding: 4px 6px;
+      text-align: center; box-shadow: none;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.95);
+      transition: transform 0.2s;
     }
-    .seat.active-turn { border-color: var(--gold-light); box-shadow: 0 0 18px rgba(243,217,124,0.55); transform: scale(1.04); }
+    .seat.active-turn { transform: scale(1.06); }
+    .seat.active-turn .seat-cam,
+    .seat.active-turn .seat-cam-placeholder {
+      border-color: var(--gold-light);
+      box-shadow: 0 0 16px rgba(243,217,124,0.85);
+    }
     .seat.folded { opacity: 0.45; }
     .seat-name { font-size: 0.85rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .seat-chips { font-size: 0.78rem; color: var(--gold-light); margin-top: 2px; }
@@ -177,16 +183,16 @@
     .seat-cards .card .suit-center { font-size: 0.85rem; }
     .seat-header { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
     .seat-cam {
-      width: 2.5cm; height: 2.5cm; min-width: 2.5cm; min-height: 2.5cm; border-radius: 50%;
+      width: 1.5cm; height: 1.5cm; min-width: 1.5cm; min-height: 1.5cm; border-radius: 50%;
       object-fit: cover; border: 2px solid var(--gold);
       background: #1a0d10; flex-shrink: 0;
       box-shadow: 0 4px 14px rgba(0,0,0,0.55);
     }
     .seat-cam-placeholder {
-      width: 2.5cm; height: 2.5cm; min-width: 2.5cm; min-height: 2.5cm; border-radius: 50%;
+      width: 1.5cm; height: 1.5cm; min-width: 1.5cm; min-height: 1.5cm; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
       background: rgba(212,175,55,0.14); border: 2px dashed var(--border);
-      font-size: 1.45rem; flex-shrink: 0;
+      font-size: 1.05rem; flex-shrink: 0;
     }
     .seat-cam-actions { display: flex; justify-content: center; gap: 4px; margin-top: 5px; }
     .cam-btn {
@@ -203,6 +209,27 @@
     .pos-4 { top: 35px; right: -24px; }
     .pos-5 { bottom: 35px; right: -24px; }
     .pos-0.active-turn, .pos-3.active-turn { transform: translateX(-50%) scale(1.04); }
+
+    .bet-on-felt {
+      position: absolute;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 3px 10px;
+      border-radius: 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .bet-pos-0 { bottom: 64px; left: 50%; transform: translateX(-50%); }
+    .bet-pos-1 { bottom: 92px; left: 120px; }
+    .bet-pos-2 { top: 92px; left: 120px; }
+    .bet-pos-3 { top: 64px; left: 50%; transform: translateX(-50%); }
+    .bet-pos-4 { top: 92px; right: 120px; }
+    .bet-pos-5 { bottom: 92px; right: 120px; }
 
     /* CONTROLS */
     .controls {
@@ -328,6 +355,7 @@
           <div class="phase-label" id="phaseLabel">En attente</div>
           <div class="pot-box">Pot : <span id="potLabel">0</span></div>
           <div class="community-cards" id="communityCards"></div>
+          <div id="betsLayer"></div>
           <div id="seatsLayer"></div>
         </div>
 
@@ -706,11 +734,20 @@
                 <div class="seat-chips">🪙 ${p.chips}</div>
               </div>
             </div>
-            <div class="seat-action">${p.action || ''}</div>
             <div class="seat-cam-actions">${camControls}</div>
             <div class="seat-cards">${p.hand.map(c => cardHtml(c, hideCards)).join('')}</div>
           </div>`;
       }).join('');
+
+      const betsLayer = document.getElementById('betsLayer');
+      if (betsLayer) {
+        betsLayer.innerHTML = state.players.map((p, i) => {
+          if (p.bet > 0) {
+            return `<div class="bet-on-felt bet-pos-${i}">🪙 ${p.bet}</div>`;
+          }
+          return '';
+        }).join('');
+      }
       attachLocalCameraStreams();
     }
 
