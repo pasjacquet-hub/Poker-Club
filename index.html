@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poker Club Privé — Texas Hold'em</title>
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f3d97c;
+      --burgundy: #5e1123;
+      --burgundy-dark: #360712;
+      --wood: #2c1810;
+      --glass: rgba(18, 10, 12, 0.78);
+      --border: rgba(212, 175, 55, 0.35);
+      --text: #f7f2e8;
+      --muted: #b8a898;
+      --danger: #e05263;
+      --success: #3fb97a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background: #12080a url('image_46cbe3.jpg') center/cover no-repeat fixed;
+      overflow-x: hidden;
+    }
+
+    .overlay {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, rgba(20, 8, 12, 0.55) 0%, rgba(10, 4, 6, 0.88) 100%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .screen { position: relative; z-index: 1; min-height: 100vh; display: none; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    /* LOBBY */
+    #lobby {
+      align-items: center; justify-content: center; padding: 24px;
+    }
+    .lobby-card {
+      width: 100%; max-width: 480px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .brand { text-align: center; margin-bottom: 24px; }
+    .brand h1 {
+      font-size: 2rem; color: var(--gold-light);
+      letter-spacing: 1px; text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+    }
+    .brand p { color: var(--muted); font-size: 0.95rem; margin-top: 6px; }
+
+    label { display: block; font-size: 0.85rem; color: var(--gold-light); margin-bottom: 6px; margin-top: 14px; }
+    input, select {
+      width: 100%; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.45); color: var(--text);
+      font-size: 0.95rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+
+    .row { display: flex; gap: 12px; }
+    .row > div { flex: 1; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; border-radius: 10px; border: none;
+      font-weight: 600; font-size: 0.95rem; cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      width: 100%; margin-top: 20px;
+      background: linear-gradient(135deg, var(--gold) 0%, #a87f1e 100%);
+      color: #1c1008;
+    }
+    .btn-secondary {
+      width: 100%; margin-top: 10px;
+      background: rgba(94, 17, 35, 0.85);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-sm { padding: 8px 12px; font-size: 0.85rem; width: auto; margin-top: 0; }
+    .divider {
+      text-align: center; color: var(--muted); font-size: 0.8rem;
+      margin: 18px 0 6px; position: relative;
+    }
+    .notice {
+      margin-top: 16px; padding: 10px 12px; border-radius: 10px;
+      background: rgba(63, 185, 122, 0.12); border: 1px solid rgba(63, 185, 122, 0.35);
+      color: #9be4be; font-size: 0.82rem; line-height: 1.4;
+    }
+
+    /* TABLE SCREEN */
+    #game { padding: 14px; gap: 12px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 16px;
+      background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 14px;
+    }
+    .room-badge {
+      font-weight: 700; color: var(--gold-light); letter-spacing: 0.5px;
+    }
+    .topbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .main-grid {
+      display: grid; grid-template-columns: 1fr 300px; gap: 12px; flex: 1;
+    }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .table-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(15, 7, 9, 0.55);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; position: relative; min-height: 500px;
+    }
+
+    .poker-table {
+      width: 100%; max-width: 820px; height: 420px;
+      border-radius: 210px;
+      background: radial-gradient(ellipse at center, #6e152a 0%, #440b18 70%, #24050c 100%);
+      border: 14px solid #3a2013;
+      box-shadow: inset 0 0 45px rgba(0,0,0,0.65), 0 0 0 3px var(--gold), 0 22px 50px rgba(0,0,0,0.7);
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+
+    .pot-box {
+      background: rgba(0,0,0,0.55); border: 1px solid var(--gold);
+      padding: 6px 16px; border-radius: 20px; font-weight: 700;
+      color: var(--gold-light); margin-bottom: 12px; font-size: 0.95rem;
+    }
+    .phase-label {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.5px;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .community-cards { display: flex; gap: 8px; min-height: 78px; align-items: center; }
+
+    .card {
+      width: 52px; height: 74px; border-radius: 8px;
+      background: #fff; color: #111;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 5px 6px; font-weight: 700; font-size: 0.95rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      user-select: none;
+    }
+    .card.red { color: #b81d33; }
+    .card.back {
+      background: linear-gradient(135deg, var(--burgundy) 25%, #2a0710 100%);
+      border: 2px solid var(--gold);
+      color: transparent;
+    }
+    .card .suit-center { text-align: center; font-size: 1.25rem; line-height: 1; }
+
+    /* SEATS */
+    .seat {
+      position: absolute; width: 148px;
+      background: rgba(16, 8, 10, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 10px;
+      text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .seat.active-turn { border-color: var(--gold-light); box-shadow: 0 0 18px rgba(243,217,124,0.55); transform: scale(1.04); }
+    .seat.folded { opacity: 0.45; }
+    .seat-name { font-size: 0.85rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seat-chips { font-size: 0.78rem; color: var(--gold-light); margin-top: 2px; }
+    .seat-action { font-size: 0.72rem; color: #9be4be; min-height: 15px; margin-top: 2px; }
+    .seat-cards { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+    .seat-cards .card { width: 34px; height: 48px; font-size: 0.72rem; padding: 3px; }
+    .seat-cards .card .suit-center { font-size: 0.85rem; }
+
+    .pos-0 { bottom: -26px; left: 50%; transform: translateX(-50%); }
+    .pos-1 { bottom: 35px; left: -24px; }
+    .pos-2 { top: 35px; left: -24px; }
+    .pos-3 { top: -26px; left: 50%; transform: translateX(-50%); }
+    .pos-4 { top: 35px; right: -24px; }
+    .pos-5 { bottom: 35px; right: -24px; }
+    .pos-0.active-turn, .pos-3.active-turn { transform: translateX(-50%) scale(1.04); }
+
+    /* CONTROLS */
+    .controls {
+      margin-top: 38px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: center; gap: 10px; width: 100%;
+    }
+    .btn-fold { background: #6b1d28; color: #fff; border: 1px solid #992a39; }
+    .btn-check { background: #2c4c3b; color: #fff; border: 1px solid #43755a; }
+    .btn-raise { background: linear-gradient(135deg, var(--gold) 0%, #a87f1e 100%); color: #1c1008; }
+    .raise-wrap { display: flex; align-items: center; gap: 6px; }
+    .raise-wrap input { width: 100px; padding: 8px; }
+
+    /* SIDEBAR */
+    .sidebar {
+      display: flex; flex-direction: column; gap: 10px;
+      background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; max-height: 620px;
+    }
+    .sidebar h3 { font-size: 0.9rem; color: var(--gold-light); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .log-box {
+      flex: 1; overflow-y: auto; font-size: 0.8rem; color: var(--muted);
+      display: flex; flex-direction: column; gap: 6px; padding-right: 4px;
+    }
+    .log-item { padding: 5px 8px; background: rgba(0,0,0,0.3); border-radius: 6px; }
+    .log-item strong { color: var(--text); }
+    .chat-form { display: flex; gap: 6px; }
+    .chat-form input { padding: 8px 10px; font-size: 0.85rem; }
+    .emojis { display: flex; justify-content: space-between; gap: 4px; }
+    .emoji-btn {
+      flex: 1; padding: 6px; background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border); border-radius: 8px;
+      cursor: pointer; font-size: 1rem;
+    }
+
+    .floating-emoji {
+      position: fixed; bottom: 120px; left: 50%;
+      font-size: 2.2rem; pointer-events: none; z-index: 99;
+      animation: floatUp 1.5s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -140px) scale(1.4); }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay"></div>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="screen active">
+    <div class="lobby-card">
+      <div class="brand">
+        <h1>♠ Poker Club Privé</h1>
+        <p>Texas Hold'em entre amis — Ambiance Cave &amp; Salon Privé</p>
+      </div>
+
+      <label for="playerName">Votre pseudo</label>
+      <input id="playerName" type="text" placeholder="Ex : Alex" value="Joueur" maxlength="16" />
+
+      <div class="row">
+        <div>
+          <label for="buyIn">Cave de départ</label>
+          <select id="buyIn">
+            <option value="1000">1 000 jetons</option>
+            <option value="2000" selected>2 000 jetons</option>
+            <option value="5000">5 000 jetons</option>
+          </select>
+        </div>
+        <div>
+          <label for="blinds">Blindes</label>
+          <select id="blinds">
+            <option value="10/20" selected>10 / 20</option>
+            <option value="25/50">25 / 50</option>
+            <option value="50/100">50 / 100</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="createRoom()">Créer une salle privée</button>
+
+      <div class="divider">— ou rejoindre une salle —</div>
+      <div class="row">
+        <div>
+          <input id="joinCode" type="text" placeholder="Code ex: POKER-4821" />
+        </div>
+        <button class="btn btn-secondary btn-sm" style="margin-top:0" onclick="joinRoom()">Rejoindre</button>
+      </div>
+
+      <div class="notice">
+        Mode <strong>autonome sans erreur serveur</strong> : prêt pour GitHub Pages. Ajoutez des bots pour jouer immédiatement ou partagez le code de salle.
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div class="topbar">
+      <div class="room-badge">Salle : <span id="roomCodeLabel">POKER-0000</span></div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" onclick="copyInvite()">Copier le lien</button>
+        <button class="btn btn-secondary btn-sm" onclick="addBot()">+ Bot</button>
+        <button class="btn btn-primary btn-sm" onclick="startHand()">Nouvelle main</button>
+        <button class="btn btn-fold btn-sm" onclick="leaveRoom()">Quitter</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="table-wrap">
+        <div class="poker-table">
+          <div class="phase-label" id="phaseLabel">En attente</div>
+          <div class="pot-box">Pot : <span id="potLabel">0</span></div>
+          <div class="community-cards" id="communityCards"></div>
+          <div id="seatsLayer"></div>
+        </div>
+
+        <div class="controls" id="controlsBar">
+          <button class="btn btn-fold" onclick="playerAction('fold')">Se coucher</button>
+          <button class="btn btn-check" id="callBtn" onclick="playerAction('call')">Suivre / Parole</button>
+          <div class="raise-wrap">
+            <input type="number" id="raiseInput" value="40" min="20" step="10" />
+            <button class="btn btn-raise" onclick="playerAction('raise')">Relancer</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="sidebar">
+        <h3>Historique &amp; Chat</h3>
+        <div class="log-box" id="logBox"></div>
+        <div class="emojis">
+          <button class="emoji-btn" onclick="sendEmoji('🔥')">🔥</button>
+          <button class="emoji-btn" onclick="sendEmoji('😂')">😂</button>
+          <button class="emoji-btn" onclick="sendEmoji('😎')">😎</button>
+          <button class="emoji-btn" onclick="sendEmoji('👏')">👏</button>
+          <button class="emoji-btn" onclick="sendEmoji('🃏')">🃏</button>
+        </div>
+        <form class="chat-form" onsubmit="sendChat(event)">
+          <input id="chatInput" type="text" placeholder="Écrire un message..." maxlength="120" />
+          <button class="btn btn-primary btn-sm" type="submit">OK</button>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  <script>
+    const SUITS = ['♠', '♥', '♦', '♣'];
+    const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+    const BOT_NAMES = ['Marc', 'Léa', 'Sofia', 'Hugo', 'Chloé'];
+
+    let state = {
+      roomCode: '',
+      players: [],
+      deck: [],
+      community: [],
+      pot: 0,
+      phase: 'waiting', // waiting, preflop, flop, turn, river, showdown
+      currentBet: 0,
+      turnIndex: 0,
+      bb: 20,
+      sb: 10,
+      buyIn: 2000
+    };
+
+    function createDeck() {
+      const d = [];
+      for (const s of SUITS) for (const r of RANKS) d.push({ r, s });
+      for (let i = d.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [d[i], d[j]] = [d[j], d[i]];
+      }
+      return d;
+    }
+
+    function cardVal(r) { return RANKS.indexOf(r) + 2; }
+
+    function createRoom() {
+      const name = (document.getElementById('playerName').value || 'Joueur').trim();
+      state.buyIn = parseInt(document.getElementById('buyIn').value, 10);
+      const [sb, bb] = document.getElementById('blinds').value.split('/').map(Number);
+      state.sb = sb; state.bb = bb;
+      state.roomCode = 'POKER-' + Math.floor(1000 + Math.random() * 9000);
+      state.players = [{ id: 0, name, chips: state.buyIn, hand: [], bet: 0, folded: false, isBot: false, action: '' }];
+      enterTable();
+      addBot();
+      addBot();
+      log(`Salle <strong>${state.roomCode}</strong> créée. Cliquez sur « Nouvelle main » pour jouer !`);
+    }
+
+    function joinRoom() {
+      const code = document.getElementById('joinCode').value.trim().toUpperCase();
+      if (!code) return alert('Entrez un code de salle (ex: POKER-4821).');
+      const name = (document.getElementById('playerName').value || 'Joueur').trim();
+      state.roomCode = code;
+      state.buyIn = parseInt(document.getElementById('buyIn').value, 10);
+      state.players = [{ id: 0, name, chips: state.buyIn, hand: [], bet: 0, folded: false, isBot: false, action: '' }];
+      enterTable();
+      addBot();
+      log(`Vous avez rejoint la salle <strong>${state.roomCode}</strong>.`);
+    }
+
+    function enterTable() {
+      document.getElementById('lobby').classList.remove('active');
+      document.getElementById('game').classList.add('active');
+      document.getElementById('roomCodeLabel').textContent = state.roomCode;
+      document.getElementById('raiseInput').value = state.bb * 2;
+      render();
+    }
+
+    function leaveRoom() {
+      document.getElementById('game').classList.remove('active');
+      document.getElementById('lobby').classList.add('active');
+      document.getElementById('logBox').innerHTML = '';
+    }
+
+    function copyInvite() {
+      const url = `${window.location.origin}${window.location.pathname}?room=${state.roomCode}`;
+      navigator.clipboard?.writeText(url);
+      log(`Lien copié : <strong>${state.roomCode}</strong>`);
+    }
+
+    function addBot() {
+      if (state.players.length >= 6) return log('Table complète (6 joueurs max).');
+      const botName = BOT_NAMES[(state.players.length - 1) % BOT_NAMES.length];
+      state.players.push({
+        id: state.players.length,
+        name: botName + ' (Bot)',
+        chips: state.buyIn,
+        hand: [], bet: 0, folded: false, isBot: true, action: ''
+      });
+      log(`<strong>${botName} (Bot)</strong> a rejoint la table.`);
+      render();
+    }
+
+    function startHand() {
+      if (state.players.length < 2) return log('Ajoutez au moins un bot pour lancer une main.');
+      state.deck = createDeck();
+      state.community = [];
+      state.pot = 0;
+      state.currentBet = state.bb;
+      state.phase = 'preflop';
+
+      state.players.forEach((p, idx) => {
+        if (p.chips <= 0) p.chips = state.buyIn;
+        p.hand = [state.deck.pop(), state.deck.pop()];
+        p.folded = false;
+        p.bet = 0;
+        p.action = '';
+        if (idx === 0) { p.bet = state.sb; p.chips -= state.sb; state.pot += state.sb; p.action = `SB ${state.sb}`; }
+        if (idx === 1) { p.bet = state.bb; p.chips -= state.bb; state.pot += state.bb; p.action = `BB ${state.bb}`; }
+      });
+
+      state.turnIndex = 0;
+      log('— <strong>Nouvelle main distribuée</strong> —');
+      render();
+      if (state.players[state.turnIndex].isBot) setTimeout(botTurn, 700);
+    }
+
+    function playerAction(type) {
+      if (state.phase === 'waiting' || state.phase === 'showdown') return;
+      const p = state.players[state.turnIndex];
+      if (!p || p.isBot || p.folded) return;
+      applyAction(p, type, parseInt(document.getElementById('raiseInput').value, 10) || state.bb * 2);
+      nextTurn();
+    }
+
+    function applyAction(p, type, raiseAmt) {
+      const toCall = Math.max(0, state.currentBet - p.bet);
+      if (type === 'fold') {
+        p.folded = true; p.action = 'Couché';
+        log(`<strong>${p.name}</strong> se couche.`);
+      } else if (type === 'call') {
+        const pay = Math.min(toCall, p.chips);
+        p.chips -= pay; p.bet += pay; state.pot += pay;
+        p.action = pay === 0 ? 'Parole' : `Suit ${pay}`;
+        log(`<strong>${p.name}</strong> ${pay === 0 ? 'dit parole' : 'suit ' + pay}.`);
+      } else if (type === 'raise') {
+        const target = Math.max(state.currentBet + state.bb, raiseAmt);
+        const pay = Math.min(target - p.bet, p.chips);
+        p.chips -= pay; p.bet += pay; state.pot += pay;
+        if (p.bet > state.currentBet) state.currentBet = p.bet;
+        p.action = `Relance à ${p.bet}`;
+        log(`<strong>${p.name}</strong> relance à <strong>${p.bet}</strong>.`);
+      }
+      render();
+    }
+
+    function botTurn() {
+      if (state.phase === 'waiting' || state.phase === 'showdown') return;
+      const p = state.players[state.turnIndex];
+      if (!p || !p.isBot || p.folded) { nextTurn(); return; }
+      const r = Math.random();
+      if (r < 0.15 && state.currentBet > p.bet) applyAction(p, 'fold');
+      else if (r > 0.8) applyAction(p, 'raise', state.currentBet + state.bb);
+      else applyAction(p, 'call');
+      nextTurn();
+    }
+
+    function nextTurn() {
+      const active = state.players.filter(p => !p.folded);
+      if (active.length === 1) {
+        active[0].chips += state.pot;
+        log(`🏆 <strong>${active[0].name}</strong> remporte le pot de <strong>${state.pot}</strong> !`);
+        state.phase = 'showdown';
+        render();
+        return;
+      }
+
+      const nextIdx = (state.turnIndex + 1) % state.players.length;
+      if (nextIdx === 0) {
+        if (state.phase === 'preflop') { state.phase = 'flop'; state.community.push(state.deck.pop(), state.deck.pop(), state.deck.pop()); log('<strong>Flop</strong> dévoilé.'); }
+        else if (state.phase === 'flop') { state.phase = 'turn'; state.community.push(state.deck.pop()); log('<strong>Turn</strong> dévoilé.'); }
+        else if (state.phase === 'turn') { state.phase = 'river'; state.community.push(state.deck.pop()); log('<strong>River</strong> dévoilée.'); }
+        else if (state.phase === 'river') { finishShowdown(); return; }
+        state.currentBet = 0;
+        state.players.forEach(p => p.bet = 0);
+      }
+
+      state.turnIndex = nextIdx;
+      while (state.players[state.turnIndex].folded) {
+        state.turnIndex = (state.turnIndex + 1) % state.players.length;
+      }
+      render();
+      if (state.players[state.turnIndex].isBot) setTimeout(botTurn, 750);
+    }
+
+    function finishShowdown() {
+      state.phase = 'showdown';
+      const active = state.players.filter(p => !p.folded);
+      let winner = active[0];
+      let best = -1;
+      for (const p of active) {
+        const cards = [...p.hand, ...state.community];
+        const score = cards.reduce((sum, c) => sum + cardVal(c.r), 0);
+        if (score > best) { best = score; winner = p; }
+      }
+      winner.chips += state.pot;
+      log(`🏆 Abattage ! <strong>${winner.name}</strong> gagne <strong>${state.pot}</strong> jetons.`);
+      render();
+    }
+
+    function cardHtml(c, hidden = false) {
+      if (hidden) return `<div class="card back"></div>`;
+      const isRed = c.s === '♥' || c.s === '♦';
+      return `<div class="card ${isRed ? 'red' : ''}"><span>${c.r}</span><span class="suit-center">${c.s}</span><span style="text-align:right">${c.r}</span></div>`;
+    }
+
+    function render() {
+      const phases = { waiting: 'En attente', preflop: 'Pré-flop', flop: 'Flop', turn: 'Turn', river: 'River', showdown: 'Abattage' };
+      document.getElementById('phaseLabel').textContent = phases[state.phase] || state.phase;
+      document.getElementById('potLabel').textContent = state.pot;
+      document.getElementById('communityCards').innerHTML = state.community.map(c => cardHtml(c)).join('');
+
+      const seats = document.getElementById('seatsLayer');
+      seats.innerHTML = state.players.map((p, i) => {
+        const isTurn = state.phase !== 'waiting' && state.phase !== 'showdown' && i === state.turnIndex;
+        const hideCards = p.isBot && state.phase !== 'showdown';
+        return `
+          <div class="seat pos-${i} ${isTurn ? 'active-turn' : ''} ${p.folded ? 'folded' : ''}">
+            <div class="seat-name">${p.name}</div>
+            <div class="seat-chips">🪙 ${p.chips}</div>
+            <div class="seat-action">${p.action || ''}</div>
+            <div class="seat-cards">${p.hand.map(c => cardHtml(c, hideCards)).join('')}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function log(html) {
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      div.className = 'log-item';
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      if (!msg) return;
+      const me = state.players[0]?.name || 'Vous';
+      log(`<strong>${me} :</strong> ${msg.replace(/</g, '&lt;')}`);
+      input.value = '';
+    }
+
+    function sendEmoji(emoji) {
+      const el = document.createElement('div');
+      el.className = 'floating-emoji';
+      el.textContent = emoji;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('room')) document.getElementById('joinCode').value = params.get('room');
+  </script>
+</body>
+</html>
