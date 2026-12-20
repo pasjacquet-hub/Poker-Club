@@ -118,7 +118,8 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       background: rgba(15, 7, 9, 0.55);
       border: 1px solid var(--border); border-radius: 18px;
-      padding: 18px; position: relative; min-height: 500px;
+      padding: 162px 186px 154px; position: relative; min-height: 670px;
+      overflow: hidden;
     }
 
     .poker-table {
@@ -202,13 +203,13 @@
     }
     .cam-btn.active { background: rgba(63,185,122,0.28); border-color: var(--success); color: #d8ffe9; }
 
-    .pos-0 { bottom: -26px; left: 50%; transform: translateX(-50%); }
-    .pos-1 { bottom: 35px; left: -24px; }
-    .pos-2 { top: 35px; left: -24px; }
-    .pos-3 { top: -26px; left: 50%; transform: translateX(-50%); }
-    .pos-4 { top: 35px; right: -24px; }
-    .pos-5 { bottom: 35px; right: -24px; }
-    .pos-0.active-turn, .pos-3.active-turn { transform: translateX(-50%) scale(1.04); }
+    .pos-0 { bottom: -148px; left: 50%; transform: translateX(-50%); }
+    .pos-1 { bottom: 8px; left: -162px; }
+    .pos-2 { top: 8px; left: -162px; }
+    .pos-3 { top: -148px; left: 50%; transform: translateX(-50%); }
+    .pos-4 { top: 8px; right: -162px; }
+    .pos-5 { bottom: 8px; right: -162px; }
+    .pos-0.active-turn, .pos-3.active-turn { transform: translateX(-50%) scale(1.06); }
 
     .bet-on-felt {
       position: absolute;
@@ -233,26 +234,30 @@
 
     /* CONTROLS */
     .controls {
-      margin-top: 38px; display: flex; flex-wrap: wrap; align-items: center;
+      margin-top: 166px; display: flex; flex-wrap: wrap; align-items: center;
       justify-content: center; gap: 10px; width: 100%;
     }
     .btn-fold { background: #6b1d28; color: #fff; border: 1px solid #992a39; }
     .btn-check { background: #2c4c3b; color: #fff; border: 1px solid #43755a; }
-    .btn-raise { background: linear-gradient(135deg, var(--gold) 0%, #a87f1e 100%); color: #1c1008; }
+    .btn-raise {
+      background: linear-gradient(135deg, #1a56db 0%, #1e3a8a 65%, #0f1f4b 100%);
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+    }
     .raise-wrap { display: flex; align-items: center; gap: 6px; }
     .raise-wrap input { width: 100px; padding: 8px; }
     .btn-quick {
-      background: rgba(212, 175, 55, 0.16);
+      background: linear-gradient(135deg, #1a56db 0%, #1e3a8a 65%, #0f1f4b 100%);
       color: var(--gold-light);
       border: 1px solid var(--border);
       padding: 10px 12px;
       font-size: 0.85rem;
     }
-    .btn-quick:hover { background: rgba(212, 175, 55, 0.3); }
+    .btn-quick:hover, .btn-raise:hover { filter: brightness(1.15); }
     .btn-allin {
-      background: linear-gradient(135deg, #c0392b 0%, #7f1d1d 100%);
+      background: linear-gradient(135deg, #e05263 0%, #b81d33 65%, #6b1d28 100%);
       color: #fff;
-      border: 1px solid #e05263;
+      border: 1px solid #ff7b8a;
       padding: 10px 14px;
       font-size: 0.85rem;
     }
@@ -361,7 +366,7 @@
 
         <div class="controls" id="controlsBar">
           <button class="btn btn-fold" onclick="playerAction('fold')">Se coucher</button>
-          <button class="btn btn-check" id="callBtn" onclick="playerAction('call')">Suivre / Parole</button>
+          <button class="btn btn-quick" id="callBtn" onclick="playerAction('call')">Suivre / Parole</button>
           <button class="btn btn-quick" onclick="playerQuickBet(2)">2× la mise</button>
           <button class="btn btn-quick" onclick="playerQuickBet(3)">3× la mise</button>
           <button class="btn btn-allin" onclick="playerQuickBet('allin')">All-in</button>
